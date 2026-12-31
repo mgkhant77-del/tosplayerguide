@@ -1,20 +1,344 @@
-<header class="site-header">
-  <div class="nav-inner">
-    <a class="brand" href="/">
-      <span class="brand-mark">TOS</span>
-      <span class="brand-name">Player Guide</span>
-    </a>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TOS Player Guide | 《神魔之塔》玩家攻略工具</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #111827;
+      --surface-2: #162033;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: rgba(148, 163, 184, 0.18);
+    }
 
-    <nav class="nav-links" aria-label="主導覽">
-      <a href="#units" class="is-active">圖鑑查詢</a>
-      <a href="#teams">隊伍攻略</a>
-      <a href="#tools">計算工具</a>
-      <a href="#changelog">更新紀錄</a>
-    </nav>
+    * { box-sizing: border-box; }
 
-    <div class="nav-actions">
-      <span class="badge">v0.1 非官方</span>
-      <button class="menu-toggle" type="button" aria-label="開啟選單">☰</button>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #13203a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Noto Sans TC", sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 60px;
+      background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 13px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .nav-links a.is-active,
+    .nav-links a:hover {
+      color: #fff;
+      background: var(--accent-soft);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      padding: 10px 16px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .mobile-drawer.is-open { display: flex; }
+
+    .mobile-drawer a {
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 16px 64px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      margin: 0 auto 22px;
+      max-width: 640px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .search-input {
+      width: min(420px, 100%);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .filter-btn.is-active {
+      color: #fff;
+      border-color: rgba(56, 189, 248, 0.5);
+      background: var(--accent-soft);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .guide-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      .guide-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">TOS</span>
+        <span class="brand-name">Player Guide</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主導覽">
+        <a href="#units" class="is-active" data-filter="units">圖鑑查詢</a>
+        <a href="#teams" data-filter="teams">隊伍攻略</a>
+        <a href="#tools" data-filter="tools">計算工具</a>
+        <a href="#changelog" data-filter="changelog">更新紀錄</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="badge">v0.1 非官方</span>
+        <button class="menu-toggle" type="button" aria-label="開啟選單" aria-expanded="false">☰</button>
+      </div>
     </div>
-  </div>
-</header>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#units" data-filter="units">圖鑑查詢</a>
+      <a href="#teams" data-filter="teams">隊伍攻略</a>
+      <a href="#tools" data-filter="tools">計算工具</a>
+      <a href="#changelog" data-filter="changelog">更新紀錄</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>玩家自製非官方攻略工具</h1>
+      <p>專為《神魔之塔》玩家整理的圖鑑查詢、隊伍配置與數值輔助平台，支援跨裝置瀏覽與快速搜尋。</p>
+    </section>
+
+    <section class="toolbar" aria-label="搜尋與分類">
+      <input id="searchInput" class="search-input" type="search" placeholder="搜尋關卡、隊長、機制或工具...">
+      <button class="filter-btn is-active" type="button" data-category="all">全部</button>
+      <button class="filter-btn" type="button" data-category="units">圖鑑查詢</button>
+      <button class="filter-btn" type="button" data-category="teams">隊伍攻略</button>
+      <button class="filter-btn" type="button" data-category="tools">計算工具</button>
+      <button class="filter-btn" type="button" data-category="changelog">更新紀錄</button>
+    </section>
+
+    <section class="grid" aria-label="核心功能">
+      <article class="card">
+        <span class="card-tag">圖鑑查詢</span>
+        <h2>角色與技能檢索</h2>
+        <p>整理屬性、種族、昇華與龍刻搭配資訊，方便組隊前快速核對。</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">隊伍攻略</span>
+        <h2>關卡配置與對策</h2>
+        <p>彙整地獄級、輪迴與公會任務通關重點、CD 節奏與替代隊員。</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">計算工具</span>
+        <h2>傷害與資源試算</h2>
+        <p>提供倍率換算、體力與素材規劃小工具，減少刷關失誤。</p>
+      </article>
+    </section>
+
+    <section aria-label="攻略與更新清單">
+      <h2 class="section-title">最新收錄</h2>
+      <div id="guideList" class="guide-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    © 2027 tosplayerguide.com — 玩家自製非官方攻略工具，與官方無關。
+  </footer>
+
+  <script>
+    const FALLBACK_GUIDES = [
+      { title: "暗屬隊長組隊模板", category: "teams", summary: "涵蓋解盾、回血與爆發回合配置，適合新手快速抄作業。" },
+      { title: "角色昇華與龍刻檢核表", category: "units", summary: "按常用關卡需求列出優先昇華與武裝方向。" },
+      { title: "體力與素材刷關計算器", category: "tools", summary: "預估通關次數與活動兌換門檻，規劃每日體力分配。" },
+      { title: "v0.1 網站架構與網域上線", category: "changelog", summary: "完成主網域與 www 路由整合、UTF-8 編碼修正與深色 RWD 介面。" }
+    ];
+
+    const guideListEl = document.getElementById("guideList");
+    const searchInputEl = document.getElementById("searchInput");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
